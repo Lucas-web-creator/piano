@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simulador realista de piano desenvolvido com HTML5, CSS3 e Web Audio API.">
+  <title>Realist Piano Simulator | Web Audio Studio</title>
+
+  <!-- Google Fonts: Interface e Display do Painel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos da Aplicação -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/piano.css">
+</head>
+<body>
+
+  <!-- Wrapper Principal da Aplicação -->
+  <div id="app" class="app-container">
+    
+    <!-- Cabeçalho Institucional / Topbar -->
+    <header class="app-header">
+      <div class="brand">
+        <h1 class="brand-title">LOGOS <span class="brand-subtitle">PIANO SIMULATOR</span></h1>
+      </div>
+      <div class="system-status">
+        <span class="status-indicator" id="audio-status-indicator"></span>
+        <span class="status-text" id="audio-status-text">Áudio Não Inicializado</span>
+      </div>
+    </header>
+
+    <!-- Estrutura Principal do Instrumento -->
+    <main class="piano-wrapper">
+      <section class="piano-cabinet" aria-label="Simulador de Piano Virtual">
+        
+        <!-- Painel de Controle Superior (Gabinete) -->
+        <header class="control-panel">
+          
+          <!-- Bloco 1: Master Volume & Power -->
+          <div class="panel-group panel-power-volume">
+            <button id="btn-power" class="btn-power" aria-label="Ligar ou Desligar Motor de Áudio">
+              <span class="power-icon">⏻</span>
+              <span class="power-label">POWER</span>
+            </button>
+            <div class="control-knob-container">
+              <label for="master-volume" class="panel-label">VOLUME MASTER</label>
+              <div class="slider-wrapper">
+                <input type="range" id="master-volume" min="0" max="100" value="80" class="panel-slider" aria-label="Volume Master">
+                <output for="master-volume" id="volume-display" class="panel-readout">80%</output>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 2: Display de Monitoramento OLED/LED -->
+          <div class="panel-group panel-display">
+            <div class="screen-frame">
+              <div class="screen-content">
+                <div class="screen-row top-row">
+                  <span class="screen-label">NOTA ATIVA</span>
+                  <span class="screen-label">FREQ (HZ)</span>
+                </div>
+                <div class="screen-row main-row">
+                  <span id="display-active-note" class="screen-value highlight">--</span>
+                  <span id="display-active-freq" class="screen-value">0.00 Hz</span>
+                </div>
+                <div class="screen-row bottom-row">
+                  <span id="display-octave-info" class="screen-subtext">OITAVA BASE: 4</span>
+                  <span id="display-polyphony" class="screen-subtext">VOZES: 0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 3: Controles de Transposição e Acústica -->
+          <div class="panel-group panel-tuning">
+            <div class="control-selector">
+              <label class="panel-label">OITAVA</label>
+              <div class="btn-group-step">
+                <button id="btn-octave-down" class="btn-step" aria-label="Diminuir Oitava">-</button>
+                <span id="octave-current-value" class="step-value">4</span>
+                <button id="btn-octave-up" class="btn-step" aria-label="Aumentar Oitava">+</button>
+              </div>
+            </div>
+
+            <div class="control-selector">
+              <label for="sustent-mode" class="panel-label">SUSTAIN (PEDAL)</label>
+              <button id="btn-sustain" class="btn-toggle" aria-pressed="false" aria-label="Alternar Pedal de Sustain">
+                <span class="toggle-indicator"></span>
+                <span class="toggle-text">OFF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloco 4: Visualização de Atalhos & Configurações de UI -->
+          <div class="panel-group panel-settings">
+            <label class="panel-label">LEGENDA DE TECLAS</label>
+            <div class="toggle-switch-container">
+              <button id="btn-toggle-labels" class="btn-toggle active" aria-pressed="true" aria-label="Exibir ou Ocultar Letras do Teclado">
+                <span class="toggle-text">EXIBIR ATALHOS</span>
+              </button>
+            </div>
+          </div>
+
+        </header>
+
+        <!-- Teclado do Piano (Renderização das Teclas) -->
+        <!-- Oitava 3, 4 e 5 estruturadas semântica e sequencialmente -->
+        <div id="piano-keyboard" class="keyboard-bed" role="region" aria-label="Teclado do Piano">
+          
+          <!-- OITAVA 3 -->
+          <div class="piano-key white-key" data-note="C3" data-freq="130.81" data-key="z" role="button" tabindex="0" aria-label="Dó 3">
+            <span class="key-label"><span class="note-name">C3</span><kbd class="key-binding">Z</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="C#3" data-freq="138.59" data-key="s" role="button" tabindex="0" aria-label="Dó sustenido 3">
+            <span class="key-label"><span class="note-name">C#3</span><kbd class="key-binding">S</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="D3" data-freq="146.83" data-key="x" role="button" tabindex="0" aria-label="Ré 3">
+            <span class="key-label"><span class="note-name">D3</span><kbd class="key-binding">X</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="D#3" data-freq="155.56" data-key="d" role="button" tabindex="0" aria-label="Ré sustenido 3">
+            <span class="key-label"><span class="note-name">D#3</span><kbd class="key-binding">D</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="E3" data-freq="164.81" data-key="c" role="button" tabindex="0" aria-label="Mi 3">
+            <span class="key-label"><span class="note-name">E3</span><kbd class="key-binding">C</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="F3" data-freq="174.61" data-key="v" role="button" tabindex="0" aria-label="Fá 3">
+            <span class="key-label"><span class="note-name">F3</span><kbd class="key-binding">V</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="F#3" data-freq="185.00" data-key="g" role="button" tabindex="0" aria-label="Fá sustenido 3">
+            <span class="key-label"><span class="note-name">F#3</span><kbd class="key-binding">G</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="G3" data-freq="196.00" data-key="b" role="button" tabindex="0" aria-label="Sol 3">
+            <span class="key-label"><span class="note-name">G3</span><kbd class="key-binding">B</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="G#3" data-freq="207.65" data-key="h" role="button" tabindex="0" aria-label="Sol sustenido 3">
+            <span class="key-label"><span class="note-name">G#3</span><kbd class="key-binding">H</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="A3" data-freq="220.00" data-key="n" role="button" tabindex="0" aria-label="Lá 3">
+            <span class="key-label"><span class="note-name">A3</span><kbd class="key-binding">N</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="A#3" data-freq="233.08" data-key="j" role="button" tabindex="0" aria-label="Lá sustenido 3">
+            <span class="key-label"><span class="note-name">A#3</span><kbd class="key-binding">J</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="B3" data-freq="246.94" data-key="m" role="button" tabindex="0" aria-label="Si 3">
+            <span class="key-label"><span class="note-name">B3</span><kbd class="key-binding">M</kbd></span>
+          </div>
+
+          <!-- OITAVA 4 (Central) -->
+          <div class="piano-key white-key" data-note="C4" data-freq="261.63" data-key="q" role="button" tabindex="0" aria-label="Dó 4 Central">
+            <span class="key-label"><span class="note-name">C4</span><kbd class="key-binding">Q</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="C#4" data-freq="277.18" data-key="2" role="button" tabindex="0" aria-label="Dó sustenido 4">
+            <span class="key-label"><span class="note-name">C#4</span><kbd class="key-binding">2</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="D4" data-freq="293.66" data-key="w" role="button" tabindex="0" aria-label="Ré 4">
+            <span class="key-label"><span class="note-name">D4</span><kbd class="key-binding">W</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="D#4" data-freq="311.13" data-key="3" role="button" tabindex="0" aria-label="Ré sustenido 4">
+            <span class="key-label"><span class="note-name">D#4</span><kbd class="key-binding">3</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="E4" data-freq="329.63" data-key="e" role="button" tabindex="0" aria-label="Mi 4">
+            <span class="key-label"><span class="note-name">E4</span><kbd class="key-binding">E</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="F4" data-freq="349.23" data-key="r" role="button" tabindex="0" aria-label="Fá 4">
+            <span class="key-label"><span class="note-name">F4</span><kbd class="key-binding">R</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="F#4" data-freq="369.99" data-key="5" role="button" tabindex="0" aria-label="Fá sustenido 4">
+            <span class="key-label"><span class="note-name">F#4</span><kbd class="key-binding">5</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="G4" data-freq="392.00" data-key="t" role="button" tabindex="0" aria-label="Sol 4">
+            <span class="key-label"><span class="note-name">G4</span><kbd class="key-binding">T</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="G#4" data-freq="415.30" data-key="6" role="button" tabindex="0" aria-label="Sol sustenido 4">
+            <span class="key-label"><span class="note-name">G#4</span><kbd class="key-binding">6</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="A4" data-freq="440.00" data-key="y" role="button" tabindex="0" aria-label="Lá 4 (440Hz)">
+            <span class="key-label"><span class="note-name">A4</span><kbd class="key-binding">Y</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="A#4" data-freq="466.16" data-key="7" role="button" tabindex="0" aria-label="Lá sustenido 4">
+            <span class="key-label"><span class="note-name">A#4</span><kbd class="key-binding">7</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="B4" data-freq="493.88" data-key="u" role="button" tabindex="0" aria-label="Si 4">
+            <span class="key-label"><span class="note-name">B4</span><kbd class="key-binding">U</kbd></span>
+          </div>
+
+          <!-- OITAVA 5 -->
+          <div class="piano-key white-key" data-note="C5" data-freq="523.25" data-key="i" role="button" tabindex="0" aria-label="Dó 5">
+            <span class="key-label"><span class="note-name">C5</span><kbd class="key-binding">I</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="C#5" data-freq="554.37" data-key="9" role="button" tabindex="0" aria-label="Dó sustenido 5">
+            <span class="key-label"><span class="note-name">C#5</span><kbd class="key-binding">9</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="D5" data-freq="587.33" data-key="o" role="button" tabindex="0" aria-label="Ré 5">
+            <span class="key-label"><span class="note-name">D5</span><kbd class="key-binding">O</kbd></span>
+          </div>
+          <div class="piano-key black-key" data-note="D#5" data-freq="622.25" data-key="0" role="button" tabindex="0" aria-label="Ré sustenido 5">
+            <span class="key-label"><span class="note-name">D#5</span><kbd class="key-binding">0</kbd></span>
+          </div>
+          <div class="piano-key white-key" data-note="E5" data-freq="659.25" data-key="p" role="button" tabindex="0" aria-label="Mi 5">
+            <span class="key-label"><span class="note-name">E5</span><kbd class="key-binding">P</kbd></span>
+          </div>
+
+        </div>
+
+        <!-- Seção de Pedais Físicos do Gabinete (Rodapé do Piano) -->
+        <footer class="pedal-assembly">
+          <div class="pedal-housing">
+            <button id="pedal-una-corda" class="pedal" title="Soft Pedal (Una Corda)" aria-label="Pedal Soft">
+              <span class="pedal-label">UNA CORDA</span>
+            </button>
+            <button id="pedal-sostenuto" class="pedal" title="Sostenuto Pedal" aria-label="Pedal Sostenuto">
+              <span class="pedal-label">SOSTENUTO</span>
+            </button>
+            <button id="pedal-sustain" class="pedal" title="Sustain Pedal (Damper)" aria-label="Pedal Sustain">
+              <span class="pedal-label">SUSTAIN</span>
+            </button>
+          </div>
+        </footer>
+
+      </section>
+    </main>
+
+    <!-- Rodapé de Créditos e Metadados -->
+    <footer class="app-footer">
+      <p>Desenvolvido com Web Audio API · Vanilla JavaScript · CSS Grid & Flexbox</p>
+    </footer>
+
+  </div>
+
+  <!-- Scripts do Sistema (Injeção na Ordem de Dependência) -->
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

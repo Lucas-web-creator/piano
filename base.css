@@ -1,0 +1,397 @@
+/* ==========================================================================
+   BASE.CSS - LOGOS PIANO SIMULATOR
+   Configurações Globais, Sistema de Design, Reset, Tipografia e Painel
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SISTEMA DE DESIGN & VARIÁVEIS CSS
+   -------------------------------------------------------------------------- */
+:root {
+  /* Paleta Principais (Gabinete e Painel) */
+  --bg-app: #0f1115;
+  --bg-cabinet-top: #252830;
+  --bg-cabinet-bottom: #16181e;
+  --bg-panel: #111318;
+  --bg-screen: #06090e;
+  
+  /* Cores de Acento e LED */
+  --accent-amber: #ff9e00;
+  --accent-amber-glow: rgba(255, 158, 0, 0.35);
+  --accent-cyan: #00e5ff;
+  --accent-cyan-glow: rgba(0, 229, 255, 0.25);
+  --accent-red: #ff3366;
+  --accent-green: #00e676;
+  
+  /* Cores de Superfície e Bordas */
+  --surface-wood-dark: #1e130c;
+  --surface-wood-light: #2d1e15;
+  --border-metal: #3a3f4d;
+  --border-subtle: #222630;
+
+  /* Tipografia */
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Orbitron', monospace;
+
+  /* Sombras e Iluminação */
+  --shadow-cabinet: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+  --shadow-inset-panel: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+  --glow-led: 0 0 10px var(--accent-amber-glow);
+  
+  /* Animações */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   2. RESET CSS & CONFIGURAÇÕES BASE
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  background-color: var(--bg-app);
+  color: #e0e6ed;
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  background: radial-gradient(circle at center, #1a1d24 0%, #08090c 100%);
+  padding: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   3. LAYOUT DA APLICAÇÃO (#APP)
+   -------------------------------------------------------------------------- */
+.app-container {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header Institucional */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  font-size: 0.85rem;
+  color: var(--accent-amber);
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-panel);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border-subtle);
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--accent-red);
+  box-shadow: 0 0 8px rgba(255, 51, 102, 0.6);
+  transition: background-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.status-indicator.active {
+  background-color: var(--accent-green);
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.6);
+}
+
+.status-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a0aec0;
+}
+
+/* --------------------------------------------------------------------------
+   4. ESTRUTURA DO GABINETE DO PIANO
+   -------------------------------------------------------------------------- */
+.piano-wrapper {
+  width: 100%;
+  perspective: 1000px;
+}
+
+.piano-cabinet {
+  background: linear-gradient(180deg, var(--bg-cabinet-top) 0%, var(--bg-cabinet-bottom) 100%);
+  border-radius: 12px;
+  padding: 24px 24px 16px 24px;
+  box-shadow: var(--shadow-cabinet);
+  border: 1px solid var(--border-metal);
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   5. PAINEL DE CONTROLE (CONTROL PANEL)
+   -------------------------------------------------------------------------- */
+.control-panel {
+  display: grid;
+  grid-template-columns: 200px 1fr 220px 160px;
+  gap: 20px;
+  background-color: var(--bg-panel);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset-panel);
+  align-items: center;
+}
+
+.panel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #718096;
+  text-transform: uppercase;
+}
+
+/* Bloco 1: Power e Volume */
+.panel-power-volume {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-power {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #2d3748;
+  border: 1px solid #4a5568;
+  color: #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.75rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-power:hover {
+  background: #3a4a61;
+}
+
+.btn-power.active {
+  background: #1a365d;
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan-glow);
+}
+
+.slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-slider {
+  width: 100%;
+  accent-color: var(--accent-amber);
+  cursor: pointer;
+}
+
+.panel-readout {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--accent-amber);
+  min-width: 35px;
+  text-align: right;
+}
+
+/* Bloco 2: Display OLED/LED */
+.screen-frame {
+  background-color: var(--bg-screen);
+  border: 2px solid #1a202c;
+  border-radius: 6px;
+  padding: 10px 16px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+}
+
+.screen-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-display);
+}
+
+.screen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.screen-label {
+  font-size: 0.55rem;
+  color: #4a5568;
+  letter-spacing: 1px;
+}
+
+.screen-value {
+  font-size: 1.1rem;
+  color: #a0aec0;
+}
+
+.screen-value.highlight {
+  color: var(--accent-amber);
+  text-shadow: var(--glow-led);
+}
+
+.screen-subtext {
+  font-size: 0.65rem;
+  color: var(--accent-cyan);
+}
+
+/* Bloco 3 & 4: Controles, Steppers e Toggles */
+.btn-group-step {
+  display: flex;
+  align-items: center;
+  background: #1a202c;
+  border-radius: 4px;
+  border: 1px solid #2d3748;
+}
+
+.btn-step {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.btn-step:hover {
+  background: #2d3748;
+}
+
+.step-value {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--accent-amber);
+}
+
+.btn-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1a202c;
+  border: 1px solid #2d3748;
+  color: #a0aec0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  width: 100%;
+  transition: all var(--transition-fast);
+}
+
+.btn-toggle.active {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background: #2a2015;
+}
+
+/* --------------------------------------------------------------------------
+   6. MONTAGEM DOS PEDAIS
+   -------------------------------------------------------------------------- */
+.pedal-assembly {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.pedal-housing {
+  background: #0d0e12;
+  padding: 8px 24px;
+  border-radius: 8px;
+  display: flex;
+  gap: 30px;
+  border: 1px solid #222630;
+}
+
+.pedal {
+  background: linear-gradient(180deg, #d4af37 0%, #aa820a 100%);
+  border: none;
+  width: 45px;
+  height: 60px;
+  border-radius: 0 0 6px 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.pedal:active, .pedal.active {
+  transform: translateY(4px) scaleY(0.95);
+  filter: brightness(1.2);
+}
+
+.pedal-label {
+  font-size: 0.45rem;
+  font-weight: 800;
+  color: #1a1300;
+  letter-spacing: 0.5px;
+}
+
+/* Rodapé da Aplicação */
+.app-footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #4a5568;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 900px) {
+  .control-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}
